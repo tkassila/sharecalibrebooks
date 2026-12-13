@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.metait.sharercalibrebooks.ui.MainViewController"
+            prefWidth="1220" prefHeight="780">
+
+    <!-- TOP: Server controls, One-Time PIN, Language + Library Bar + Filters Bar -->
+    <top>
+        <VBox>
+            <!-- Row 1: Server & PIN -->
+            <HBox spacing="12" alignment="CENTER_LEFT" styleClass="top-bar">
+                <Label fx:id="serverStatusLabel" styleClass="status-stopped" text="Stopped"/>
+                <Label fx:id="portCaptionLabel" text="Port:"/>
+                <TextField fx:id="portField" prefWidth="78" text="8080"/>
+                <Button fx:id="toggleServerButton" onAction="#onToggleServer" styleClass="primary-button" text="Start Server"/>
+
+                <Separator orientation="VERTICAL"/>
+
+                <Label fx:id="addressCaptionLabel" text="Address:"/>
+                <ComboBox fx:id="addressComboBox" prefWidth="215"/>
+                <Button fx:id="copyUrlButton" onAction="#onCopyUrl" text="Copy URL"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <HBox spacing="10" alignment="CENTER_LEFT" styleClass="pin-box">
+                    <Label fx:id="pinCaptionLabel" text="PIN:" style="-fx-text-fill: #e2e8f0; -fx-font-weight: bold;"/>
+                    <Label fx:id="pinValueLabel" styleClass="pin-value" text="------"/>
+                </HBox>
+                <Button fx:id="newPinButton" onAction="#onNewPin" text="New PIN"/>
+
+                <Separator orientation="VERTICAL"/>
+
+                <Label fx:id="languageCaptionLabel" text="Language:"/>
+                <ComboBox fx:id="languageComboBox" prefWidth="105"/>
+                <Button fx:id="helpButton" onAction="#onShowHelp" text="Help"/>
+            </HBox>
+
+            <!-- Row 2: Libraries & Status Summary -->
+            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="sub-bar">
+                <Label fx:id="librariesCaptionLabel" styleClass="section-title" text="Calibre Libraries:"/>
+                <ComboBox fx:id="libraryComboBox" prefWidth="260"/>
+                <Button fx:id="addLibraryButton" onAction="#onAddLibrary" text="Add Library..."/>
+                <Button fx:id="removeLibraryButton" onAction="#onRemoveLibrary" text="Remove Library"/>
+                <Button fx:id="refreshButton" onAction="#onRefreshCatalog" text="Refresh"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label fx:id="deviceSummaryLabel" styleClass="summary-pill" text=""/>
+                <Label fx:id="bookCountLabel" style="-fx-font-weight: bold; -fx-text-fill: #334155;" text=""/>
+            </HBox>
+
+            <!-- Row 3: Search, Format & General/Per-Device Share Status Filters -->
+            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="filter-bar">
+                <TextField fx:id="searchField" prefWidth="280" HBox.hgrow="SOMETIMES"/>
+
+                <Label fx:id="formatCaptionLabel" text="Format:"/>
+                <ComboBox fx:id="formatFilterComboBox" prefWidth="100"/>
+
+                <Separator orientation="VERTICAL"/>
+
+                <Label fx:id="shareFilterCaptionLabel" text="Share status:"/>
+                <ComboBox fx:id="shareFilterComboBox" prefWidth="330"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <!-- CENTER: Books table (left) + Client Devices (right) -->
+    <center>
+        <SplitPane dividerPositions="0.73">
+            <VBox spacing="6">
+                <padding>
+                    <Insets top="10" right="10" bottom="10" left="12"/>
+                </padding>
+                <TableView fx:id="booksTable" editable="true" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="shareColumn" prefWidth="54" editable="true"/>
+                        <TableColumn fx:id="titleColumn" prefWidth="205"/>
+                        <TableColumn fx:id="authorsColumn" prefWidth="145"/>
+                        <TableColumn fx:id="formatColumn" prefWidth="68"/>
+                        <TableColumn fx:id="libraryColumn" prefWidth="110"/>
+                        <TableColumn fx:id="targetFileColumn" prefWidth="210"/>
+                        <TableColumn fx:id="modifiedColumn" prefWidth="120"/>
+                        <TableColumn fx:id="deliveredColumn" prefWidth="200"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <VBox spacing="10">
+                <padding>
+                    <Insets top="10" right="12" bottom="10" left="10"/>
+                </padding>
+                <Label fx:id="devicesCaptionLabel" styleClass="section-title" text="Known Devices"/>
+                <ListView fx:id="devicesListView" VBox.vgrow="ALWAYS"/>
+                <Button fx:id="forceAllButton" maxWidth="Infinity" onAction="#onForceFullSync"
+                        styleClass="primary-button" text="Force Update All"/>
+                <Button fx:id="shareBookToDeviceButton" maxWidth="Infinity" onAction="#onShareBookToDevice"
+                        text="Share Selected Book to This Device"/>
+                <Separator/>
+                <Button fx:id="deviceHistoryButton" maxWidth="Infinity" onAction="#onOpenDeviceHistory"
+                        text="Device Book Status..."/>
+            </VBox>
+        </SplitPane>
+    </center>
+
+    <!-- BOTTOM: Live Transfer Progress Bar + Activity Log -->
+    <bottom>
+        <VBox spacing="6">
+            <padding>
+                <Insets top="6" right="12" bottom="10" left="12"/>
+            </padding>
+            <HBox fx:id="transferBar" spacing="12" alignment="CENTER_LEFT" styleClass="transfer-bar">
+                <Label fx:id="transferStatusLabel" styleClass="transfer-label" text="No active transfer" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <ProgressBar fx:id="transferProgressBar" prefWidth="210" progress="0.0"/>
+                <Label fx:id="transferCountersLabel" styleClass="transfer-counters" text=""/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label fx:id="logCaptionLabel" styleClass="section-title" text="Activity Log"/>
+                <Label fx:id="statusInfoLabel" style="-fx-text-fill: #475569;" text=""/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="openLogButton" onAction="#onOpenLogDialog" text="Open Log"/>
+                <Button fx:id="clearLogButton" onAction="#onClearLog" text="Clear Log"/>
+            </HBox>
+            <ScrollPane fx:id="logScrollPane"
+                        fitToWidth="true"
+                        fitToHeight="true"
+                        hbarPolicy="NEVER"
+                        vbarPolicy="AS_NEEDED"
+                        prefViewportHeight="130"
+                        minHeight="90"
+                        styleClass="log-scroll-pane">
+                <content>
+                    <TextArea fx:id="logArea" editable="false" prefRowCount="6" wrapText="true" styleClass="log-area"/>
+                </content>
+            </ScrollPane>
+        </VBox>
+    </bottom>
+</BorderPane>

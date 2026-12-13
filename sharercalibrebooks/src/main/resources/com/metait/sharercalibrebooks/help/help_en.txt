@@ -1,0 +1,61 @@
+SHARECALIBREBOOKS — USER GUIDE (ENGLISH)
+========================================
+
+1. PURPOSE AND READ-ONLY GUARANTEE
+- ShareCalibreBooks runs a local Wi-Fi HTTP server for the Android ReceiveCalibreBooks client.
+- Calibre's metadata.db is ALWAYS opened strictly in read-only mode.
+- Calibre's database and book files (.epub, .pdf, .mobi) are never modified, moved, or written to.
+- When multiple formats exist for the same title (different editions are distinct titles), only one format is exported in priority order: 1) PDF, 2) EPUB, 3) MOBI.
+- Full Calibre metadata is also shared and written by the client to calibre_metadata.json; if only metadata changes in Calibre, the client updates metadata without re-downloading the book file.
+- All sharing rules, device records, and delivery history are stored separately in share_state.db.
+
+2. QUICK START
+1) Add a Calibre library: click "Add Library..." and select the folder containing Calibre's metadata.db file.
+   While scanning, a small "Reading book information..." dialog is shown.
+2) Verify the server is running in the top bar ("Running (port 8080)") and copy your LAN/Wi-Fi address with "Copy URL".
+3) Open ReceiveCalibreBooks on Android and enter the server IP and port in Settings (base address only, without PIN).
+4) Enter the current 6-digit "One-Time PIN" shown on this server and tap "Fetch & Sync Books".
+
+3. ONE-TIME ROTATING PIN
+- The server generates a fresh random 6-digit PIN for each sync session.
+- The PIN is sent only as part of the HTTP request path and is never saved into the client's base URL.
+- Once a sync finishes, the PIN is burned and immediately rotated. You can also rotate it manually with "New PIN".
+
+4. DEVICES AND BOOK SHARING
+- The right-hand "Known Devices (Client ID)" list displays devices that have connected with a valid PIN during the current server session.
+- If more than one device has connected in this session, select ONE active target device ([Active]) for book transfers.
+- Switching the active device keeps your "Share" checkboxes intact and updates the delivery status column for that device.
+- "Force Update All for Device": queues all shared books to be re-sent to the selected device on its next sync.
+- "Share Selected Book to This Device": queues the currently selected book row specifically for the active device.
+
+5. STATUS INDICATORS AND FILTERS
+- ● New — not shared (blue): book has not yet been delivered to the selected device.
+- ▲ Outdated (amber): the file in Calibre has changed since it was last delivered and will be updated on next sync.
+- ↻ Queued (indigo): explicitly queued for resend or full forced update.
+- ✓ <timestamp> (green): up to date on the selected device.
+- ⬇ Transferring... (blue): currently being transferred to the active device (shown with a live progress bar).
+- — Excluded (gray): "Share" checkbox is unchecked.
+- Use the "Share status" filter dropdown to filter both globally and per active device (e.g. "Device: Pending sync").
+
+6. LANGUAGE
+- Switch between Finnish (Suomi) and English anytime from the top bar.
+
+7. DELETED BOOKS, CORRUPTED FILES, AND TRANSFER ERRORS
+- Book deleted from the device (/Books or SAF):
+  - At the start of every sync, the client scans the actual files present in the destination folder and sends the verified inventory to the server.
+  - Any missing shared book is automatically sent as a full download (latest version) on the next sync.
+  - If you do not want a deleted book returned to the device, uncheck its "Share" checkbox on the JavaFX server.
+- Corrupted book file:
+  - Corruption during transfer is prevented automatically: every book is streamed to a temporary .tmp file and verified with SHA-256 before being committed to /Books. Corrupted .tmp files are discarded, the book is not acknowledged as delivered, and it will be retried on the next sync.
+  - If a file becomes corrupted later on device storage (the filename still exists in /Books and the book has not changed in Calibre), it is not detected automatically. Recovery options:
+    1) Delete the corrupted file from /Books on the device and sync again (re-downloads a clean copy automatically).
+    2) Select the book and device on the JavaFX server (main view or "Device Book Status...") and click "Share Selected Book to This Device".
+    3) Click "Force Update All for Device" to re-deliver all shared books.
+- General transfer errors and network drops:
+  - Books are downloaded and acknowledged one by one. Already saved books stay recorded on both the device and the server's share_state.db; failed books remain unacknowledged for the next attempt.
+  - During an active transfer, server edits are locked and other devices are blocked (HTTP 409). If a client disconnects mid-transfer, the server automatically releases the lock and rotates the PIN after 3 minutes of inactivity.
+  - User actions and recovery options:
+    1) Resume from where it stopped: enter the server's new 6-digit PIN and tap "Fetch & Sync Books" — only missing or previously failed books are transferred.
+    2) Immediate abort if stuck: tap "Stop Sync" on Android and/or click "New PIN" (immediately disconnects and unlocks the UI) or "Stop Server" on the JavaFX server.
+    3) Inspect the root cause: open "Open Log" (JavaFX or Android) to view or copy the exact error (e.g. disk full, SAF permission, or file modified by Calibre mid-transfer). If Calibre modified a file during transfer, click "Refresh" on the JavaFX server and sync again.
+    4) Targeted resend or full refresh: use "Device Book Status..." (filter "Device: Pending sync") to queue a single book, or "Force Update All for Device" to refresh the entire library.

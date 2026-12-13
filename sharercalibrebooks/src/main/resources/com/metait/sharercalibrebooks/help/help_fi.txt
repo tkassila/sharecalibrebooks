@@ -1,0 +1,61 @@
+SHARECALIBREBOOKS — KÄYTTÖOHJE (SUOMI)
+=======================================
+
+1. TARKOITUS JA TURVALLISUUSPERIAATE
+- ShareCalibreBooks toimii paikallisessa Wi-Fi-verkossa HTTP-palvelimena Androidin ReceiveCalibreBooks-ohjelmalle.
+- Ohjelma lukee Calibren metadata.db-tietokantaa AINOASTAAN vain luku -tilassa (read-only).
+- Calibren tietokantaan tai kirjatiedostoihin (.epub, .pdf, .mobi) ei koskaan kirjoiteta eikä niitä siirretä tai muuteta.
+- Jos samasta nimikkeestä (eri painos/edition on oma nimikkeensä) on useampi kirjaformaatti, viedään vain yksi prioriteetilla: 1) PDF, 2) EPUB, 3) MOBI.
+- Myös Calibren täydet metatiedot jaetaan ja client kirjoittaa ne calibre_metadata.json-tiedostoon; jos vain metadata muuttuu Calibressa, client päivittää metatiedot lataamatta kirjatiedostoa uudelleen.
+- Kaikki jakohistoria ja laitetiedot tallennetaan erilliseen share_state.db-tietokantaan.
+
+2. PIKAKÄYNNISTYS
+1) Lisää Calibre-kirjasto: paina "Lisää kirjasto..." ja valitse hakemisto, joka sisältää Calibren metadata.db-tiedoston.
+   Skannauksen aikana näytetään ilmoitus "Luetaan kirjojen tietoja...".
+2) Tarkista palvelimen tila yläpalkista ("Käynnissä (portti 8080)") ja kopioi koneen Wi-Fi-osoite "Kopioi osoite" -napilla.
+3) Avaa Android-laitteessa ReceiveCalibreBooks, syötä asetuksiin palvelimen IP-osoite ja portti (ilman PIN-koodia).
+4) Syötä Android-ohjelmassa ruudulla näkyvä 6-numeroinen "Kertakäyttöinen PIN" ja paina "Hae ja synkronoi kirjat".
+
+3. KERTAKÄYTTÖINEN PIN-KOODI
+- Palvelin generoi uuden satunnaisen 6-numeroisen PIN-koodin jokaista synkronointikertaa varten.
+- PIN välitetään ainoastaan HTTP-pyynnön polussa, eikä sitä tallenneta pysyvästi clientin osoitteeseen.
+- Heti synkronoinnin valmistuttua PIN mitätöityy ja vaihtuu uuteen. Voit myös vaihtaa koodin käsin "Uusi PIN" -napista.
+
+4. LAITTEET JA KIRJOJEN JAKAMINEN
+- Oikean reunan "Tunnetut laitteet (Client ID)" -listassa näkyvät kuluvan istunnon aikana PIN-koodilla yhteyttä ottaneet laitteet.
+- Jos useampi laite on yhdistänyt saman istunnon aikana, valitse listasta YKSI aktiivinen laite ([Aktiivinen]), johon kirjojen kopiointi kohdistuu.
+- Aktiivista laitetta vaihdettaessa taulukon "Jaa"-valintaruudut pysyvät ennallaan; vain laitekohtainen tilasarake päivittyy.
+- "Pakota kaikkien päivitys laitteelle": merkitsee kaikki jaossa olevat kirjat lähetettäväksi uudelleen valitulle laitteelle seuraavassa synkronoinnissa.
+- "Jaa valittu kirja tälle laitteelle": lisää yksittäisen taulukosta valitun kirjan jonoon aktiiviselle laitteelle.
+
+5. TILAMERKIT JA SUODATTIMET
+- ● Uusi — ei jaettu (sininen): kirjaa ei ole vielä jaettu valitulle laitteelle.
+- ▲ Muuttunut (oranssi): kirjatiedosto on muuttunut Calibressa edellisen jaon jälkeen ja päivitetään seuraavassa synkronoinnissa.
+- ↻ Jonossa (indigo): kirja on merkitty lähetettäväksi uudelleen tai pakotettuun päivitykseen.
+- ✓ <aikaleima> (vihreä): kirja on ajan tasalla valitulla laitteella.
+- ⬇ Siirretään... (sininen): kirjaa siirretään parhaillaan aktiiviselle laitteelle (näytetään reaaliaikaisen siirtopalkin kanssa).
+- — Pois jaosta (harmaa): kirjan "Jaa"-valinta on pois päältä.
+- "Jakotila"-suodattimella voit rajata kirjoja sekä yleisesti että aktiivisen laitteen mukaan (esim. "Laite: Odottaa synkronointia").
+
+6. KIELI
+- Voit vaihtaa käyttöliittymän kielen (Suomi / English) yläpalkista milloin tahansa.
+
+7. POISTETUT KIRJAT, VIOITTUNEET TIEDOSTOT JA SIIRTOVIRHEET
+- Poistettu kirja laitteelta (/Books tai SAF):
+  - Jos käyttäjä poistaa kirjan laitteen hakemistosta, client tarkistaa joka synkronoinnin alussa hakemiston todellisen tiedostolistan ja ilmoittaa puuttuvat tiedostot palvelimelle.
+  - Palvelin lähettää poistetun kirjan (tuoreimman version) automaattisesti täytenä latauksena seuraavassa synkronoinnissa.
+  - Jos et halua poistetun kirjan palaavan laitteelle, poista kirjan "Jaa"-valinta JavaFX-palvelimelta.
+- Vioittunut kirjatiedosto:
+  - Latauksen aikana vioittunut tiedosto estetään automaattisesti: jokainen tiedosto ladataan ensin .tmp-tiedostoon ja tarkistetaan SHA-256-tarkistussummalla ennen /Books-kansioon tallennusta. Viallinen .tmp poistetaan, kirja jää kuittaamatta ja ladataan uudelleen seuraavassa synkronoinnissa.
+  - Jos tiedosto vioittuu myöhemmin laitteen levyllä (tiedostonimi on yhä /Books-kansiossa eikä kirja ole muuttunut Calibressa), sitä ei havaita automaattisesti. Korjausvaihtoehdot:
+    1) Poista vioittunut tiedosto laitteen /Books-kansiosta ja synkronoi uudelleen (latautuu puhtaana).
+    2) Valitse kirja ja laite JavaFX-palvelimella (päänäkymä tai "Laitteiden kirjatilanne...") ja paina "Jaa valittu kirja tälle laitteelle".
+    3) Käytä "Pakota kaikkien päivitys laitteelle" koko kirjaston uudelleensiirtoon.
+- Siirtovirheet ja verkkokatkot:
+  - Kirjat siirretään ja kuitataan yksitellen. Onnistuneet kirjat pysyvät tallessa sekä laitteella että palvelimen share_state.db-kannassa; epäonnistuneet jäävät odottamaan uutta yritystä.
+  - Siirron aikana palvelimen muokkaukset lukitaan ja muut laitteet estetään. Jos yhteys katkeaa kesken siirron, palvelin vapauttaa lukituksen ja luo uuden PIN-koodin automaattisesti 3 minuutin käyttämättömyyden jälkeen.
+  - Käyttäjän toimintaohjeet ja optiot virhetilanteessa:
+    1) Jatka siitä mihin jäi: syötä palvelimen uusi 6-numeroinen PIN ja paina "Hae ja synkronoi kirjat" — siirtyy vain puuttuvat/epäonnistuneet kirjat.
+    2) Hätäkatkaisu jumittuneessa siirrossa: paina Androidissa "Keskeytä" ja/tai JavaFX-palvelimella "Uusi PIN" (katkaisee siirron heti ja avaa lukituksen) tai "Pysäytä palvelin".
+    3) Tutki virhesyy: avaa "Avaa loki" -dialogi (JavaFX tai Android) nähdäksesi tarkan virheilmoituksen (esim. levytila, SAF-oikeus tai Calibren muokkaama tiedosto). Jos tiedosto muuttui Calibressa kesken siirron, paina JavaFX:ssä "Päivitä" ja synkronoi uudelleen.
+    4) Täsmälähetys tai täysi uusinta: käytä "Laitteiden kirjatilanne..." -dialogia (suodatin "Laite: Odottaa synkronointia") yksittäisen kirjan uudelleenjakoon tai "Pakota kaikkien päivitys laitteelle" koko kokoelman uusintaan.

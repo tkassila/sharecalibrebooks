@@ -1,0 +1,61 @@
+SHARECALIBREBOOKS — ANVÄNDARGUIDE (SVENSKA)
+=============================================
+
+1. SYFTE OCH SKRIVSKYDD (READ-ONLY)
+- ShareCalibreBooks kör en lokal Wi-Fi HTTP-server för Android-klienten ReceiveCalibreBooks.
+- Calibres metadata.db öppnas ALLTID strikt i skrivskyddat läge (read-only).
+- Calibres databas och bokfiler (.epub, .pdf, .mobi) ändras, flyttas eller skrivs aldrig till.
+- Om samma titel finns i flera format (olika utgåvor är separata titlar) exporteras endast ett format i prioritetsordning: 1) PDF, 2) EPUB, 3) MOBI.
+- Fullständig Calibre-metadata delas också och sparas av klienten i calibre_metadata.json; om endast metadata ändras i Calibre uppdaterar klienten metadata utan att ladda ner bokfilen igen.
+- Alla delningsregler, enheter och leveranshistorik sparas separat i share_state.db.
+
+2. SNABBSTART
+1) Lägg till Calibre-bibliotek: klicka på "Lägg till bibliotek..." och välj mappen som innehåller Calibres metadata.db.
+   Under inläsningen visas dialogen "Läser bokinformation...".
+2) Kontrollera att servern körs i övre fältet ("Körs (port 8080)") och kopiera din Wi-Fi-adress med "Kopiera URL".
+3) Öppna ReceiveCalibreBooks på Android och ange serverns IP och port i Inställningar (endast basadress, utan PIN).
+4) Ange den aktuella 6-siffriga "Engångs-PIN" som visas på servern och tryck på "Hämta och synka böcker".
+
+3. ROTERANDE ENGÅNGS-PIN
+- Servern genererar en ny slumpmässig 6-siffrig PIN för varje synksession.
+- PIN-koden skickas endast i HTTP-sökvägen och sparas aldrig i klientens bas-URL.
+- När en synkning är klar förbrukas PIN-koden och byts omedelbart. Du kan även byta manuellt med "Ny PIN".
+
+4. ENHETER OCH BOKDELNING
+- Listan "Kända enheter (Client-ID)" till höger visar enheter som anslutit med giltig PIN under aktuell serversession.
+- Om fler än en enhet anslutit under sessionen, välj EN aktiv målenhet ([Aktiv]) för överföringar.
+- När du byter aktiv enhet behålls dina "Dela"-kryssrutor; endast statuskolumnen uppdateras för den valda enheten.
+- "Tvinga uppdatering av alla för enhet": köar alla delade böcker för omsändning till vald enhet vid nästa synk.
+- "Dela vald bok till denna enhet": köar den markerade boken specifikt för den aktiva enheten.
+
+5. STATUSINDIKATORER OCH FILTER
+- ● Ny — ej delad (blå): boken har ännu inte levererats till vald enhet.
+- ▲ Utdaterad (orange): filen i Calibre har ändrats sedan senaste leverans och uppdateras vid nästa synk.
+- ↻ I kö (indigo): uttryckligen köad för omsändning eller tvingad uppdatering.
+- ✓ <tidsstämpel> (grön): uppdaterad på vald enhet.
+- ⬇ Överför... (blå): överförs just nu till aktiv enhet (visas med förloppsindikator).
+- — Undantagen (grå): "Dela"-kryssrutan är avmarkerad.
+- Använd filtret "Delningsstatus" för att filtrera globalt eller per aktiv enhet (t.ex. "Enhet: Väntar på synk").
+
+6. SPRÅK
+- Byt mellan Suomi, English, Deutsch, Svenska, Français och Español när som helst i övre fältet.
+
+7. BORTTAGNA BÖCKER, SKADADE FILER OCH ÖVERFÖRINGSFEL
+- Bok borttagen från enheten (/Books eller SAF):
+  - I början av varje synk skannar klienten de faktiska filerna i målmappen och skickar inventeringen till servern.
+  - Saknade delade böcker laddas automatiskt ner på nytt (senaste versionen) vid nästa synk.
+  - Om du inte vill att en borttagen bok ska komma tillbaka, avmarkera "Dela" på JavaFX-servern.
+- Skadad bokfil:
+  - Skador under överföring förhindras automatiskt: varje bok laddas ner till en temporär .tmp-fil och verifieras med SHA-256 innan den sparas i /Books. Trasiga .tmp-filer kastas och boken försöks igen vid nästa synk.
+  - Om en fil skadas senare på enhetens lagring (filnamnet finns kvar i /Books och boken är oförändrad i Calibre) upptäcks det inte automatiskt. Åtgärder:
+    1) Ta bort den skadade filen från /Books på enheten och synka igen.
+    2) Välj bok och enhet på JavaFX-servern (huvudvyn eller "Enheters bokstatus...") och klicka "Dela vald bok till denna enhet".
+    3) Klicka "Tvinga uppdatering av alla för enhet" för att skicka om alla delade böcker.
+- Allmänna överföringsfel och nätverksavbrott:
+  - Böcker hämtas och bekräftas en i taget. Redan sparade böcker finns kvar; misslyckade väntar till nästa försök.
+  - Under aktiv överföring är redigering låst och andra enheter blockeras (HTTP 409). Vid avbrott låses servern upp automatiskt och ny PIN genereras efter 3 minuters inaktivitet.
+  - Återhämtning:
+    1) Fortsätt där det slutade: ange serverns nya 6-siffriga PIN och synka igen — endast saknade eller misslyckade böcker överförs.
+    2) Omedelbart avbrott: tryck "Avbryt" på Android och/eller klicka "Ny PIN" (kopplar från direkt och låser upp UI) eller "Stoppa server" på JavaFX-servern.
+    3) Granska orsak: öppna "Öppna logg" (JavaFX eller Android) för exakt felmeddelande. Om Calibre ändrade en fil under överföringen, klicka "Uppdatera" på JavaFX-servern och synka igen.
+    4) Riktad omsändning: använd "Enheters bokstatus..." (filter "Enhet: Väntar på synk") eller "Tvinga uppdatering av alla för enhet".

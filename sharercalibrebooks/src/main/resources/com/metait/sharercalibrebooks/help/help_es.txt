@@ -1,0 +1,61 @@
+SHARECALIBREBOOKS — GUÍA DE USUARIO (ESPAÑOL)
+==============================================
+
+1. PROPÓSITO Y GARANTÍA DE SOLO LECTURA
+- ShareCalibreBooks ejecuta un servidor HTTP Wi-Fi local para el cliente Android ReceiveCalibreBooks.
+- La base metadata.db de Calibre SIEMPRE se abre estrictamente en modo solo lectura (read-only).
+- La base de datos y los archivos de libros de Calibre (.epub, .pdf, .mobi) nunca se modifican, mueven ni escriben.
+- Cuando existen varios formatos para un mismo título (distintas ediciones son títulos separados), solo se exporta un formato por orden de prioridad: 1) PDF, 2) EPUB, 3) MOBI.
+- También se comparten los metadatos completos de Calibre y el cliente los guarda en calibre_metadata.json; si solo cambian los metadatos en Calibre, el cliente los actualiza sin volver a descargar el archivo del libro.
+- Todas las reglas de envío, dispositivos e historial de entregas se guardan por separado en share_state.db.
+
+2. INICIO RÁPIDO
+1) Añadir biblioteca de Calibre: haga clic en "Añadir biblioteca..." y seleccione la carpeta que contiene metadata.db.
+   Durante el análisis se muestra el diálogo "Leyendo información de los libros...".
+2) Compruebe en la barra superior que el servidor está en ejecución ("En ejecución (puerto 8080)") y copie la dirección Wi-Fi con "Copiar URL".
+3) Abra ReceiveCalibreBooks en Android e introduzca la IP y el puerto del servidor en Ajustes (solo dirección base, sin PIN).
+4) Introduzca el "PIN de un solo uso" de 6 dígitos que muestra el servidor y pulse "Obtener y sincronizar libros".
+
+3. PIN ROTATIVO DE UN SOLO USO
+- El servidor genera un nuevo PIN aleatorio de 6 dígitos para cada sesión de sincronización.
+- El PIN se envía solo en la ruta HTTP y nunca se guarda en la URL base del cliente.
+- Al finalizar una sincronización, el PIN caduca y se renueva de inmediato. También puede cambiarlo manualmente con "Nuevo PIN".
+
+4. DISPOSITIVOS Y ENVÍO DE LIBROS
+- La lista derecha "Dispositivos conocidos (ID de cliente)" muestra los dispositivos conectados con un PIN válido en la sesión actual.
+- Si se conectó más de un dispositivo en esta sesión, seleccione UN dispositivo activo ([Activo]) para las transferencias.
+- Al cambiar de dispositivo activo se conservan las casillas "Compartir" y solo se actualiza la columna de estado para ese dispositivo.
+- "Forzar actualización para el dispositivo": pone en cola todos los libros compartidos para reenviarlos al dispositivo en su próxima sincronización.
+- "Compartir libro seleccionado a este dispositivo": pone en cola el libro seleccionado específicamente para el dispositivo activo.
+
+5. INDICADORES DE ESTADO Y FILTROS
+- ● Nuevo — no compartido (azul): el libro aún no se ha entregado al dispositivo seleccionado.
+- ▲ Desactualizado (ámbar): el archivo en Calibre ha cambiado desde la última entrega y se actualizará en la próxima sincronización.
+- ↻ En cola (índigo): puesto en cola explícitamente para reenvío o actualización forzada.
+- ✓ <fecha/hora> (verde): al día en el dispositivo seleccionado.
+- ⬇ Transfiriendo... (azul): transfiriéndose actualmente al dispositivo activo (con barra de progreso en vivo).
+- — Excluido (gris): la casilla "Compartir" está desmarcada.
+- Use el filtro "Estado de envío" para filtrar globalmente o por dispositivo activo (p. ej., "Dispositivo: Pendientes").
+
+6. IDIOMA
+- Cambie entre Suomi, English, Deutsch, Svenska, Français y Español en cualquier momento desde la barra superior.
+
+7. LIBROS ELIMINADOS, ARCHIVOS DAÑADOS Y ERRORES DE TRANSFERENCIA
+- Libro eliminado del dispositivo (/Books o SAF):
+  - Al inicio de cada sincronización, el cliente escanea los archivos reales de la carpeta destino y envía el inventario al servidor.
+  - Cualquier libro compartido faltante se vuelve a descargar automáticamente (última versión) en la siguiente sincronización.
+  - Si no desea que vuelva un libro eliminado, desmarque "Compartir" en el servidor JavaFX.
+- Archivo de libro dañado:
+  - La corrupción durante la descarga se evita automáticamente: cada libro se descarga a un archivo temporal .tmp y se verifica con SHA-256 antes de moverlo a /Books. Los .tmp dañados se descartan y se reintentan en la siguiente sincronización.
+  - Si un archivo se daña después en el almacenamiento del dispositivo (el nombre sigue en /Books y el libro no ha cambiado en Calibre), no se detecta automáticamente. Opciones:
+    1) Elimine el archivo dañado de /Books en el dispositivo y sincronice de nuevo.
+    2) Seleccione el libro y el dispositivo en el servidor JavaFX (vista principal o "Estado de libros por dispositivo...") y pulse "Compartir libro seleccionado a este dispositivo".
+    3) Pulse "Forzar actualización para el dispositivo" para reenviar todos los libros compartidos.
+- Errores generales de transferencia y cortes de red:
+  - Los libros se descargan y confirman uno a uno. Los libros ya guardados permanecen registrados; los fallidos quedan pendientes.
+  - Durante una transferencia activa, la edición se bloquea y otros dispositivos reciben HTTP 409. Si se pierde la conexión, el servidor libera el bloqueo y rota el PIN automáticamente tras 3 minutos de inactividad.
+  - Opciones de recuperación:
+    1) Reanudar: introduzca el nuevo PIN de 6 dígitos y vuelva a sincronizar — solo se transfieren los libros faltantes o fallidos.
+    2) Cancelación inmediata: pulse "Detener" en Android y/o "Nuevo PIN" (desconecta y desbloquea al instante) o "Detener servidor" en JavaFX.
+    3) Ver causa: abra "Abrir registro" (JavaFX o Android) para ver el error exacto. Si Calibre modificó un archivo durante la transferencia, pulse "Actualizar" en JavaFX y sincronice de nuevo.
+    4) Reenvío selectivo: use "Estado de libros por dispositivo..." (filtro "Dispositivo: Pendientes") o "Forzar actualización para el dispositivo".

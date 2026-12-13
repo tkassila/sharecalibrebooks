@@ -1,0 +1,2 @@
+
+java -jar ./sharercalibrebooks.jar

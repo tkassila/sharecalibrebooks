@@ -1,0 +1,61 @@
+SHARECALIBREBOOKS — BENUTZERHANDBUCH (DEUTSCH)
+===============================================
+
+1. ZWECK UND NUR-LESE-GARANTIE
+- ShareCalibreBooks betreibt einen lokalen WLAN-HTTP-Server für den Android-Client ReceiveCalibreBooks.
+- Calibres metadata.db wird IMMER strikt im Nur-Lese-Modus (read-only) geöffnet.
+- Calibres Datenbank und Buchdateien (.epub, .pdf, .mobi) werden niemals verändert, verschoben oder beschrieben.
+- Wenn für denselben Titel mehrere Formate vorliegen (verschiedene Ausgaben sind eigene Titel), wird nur ein Format in dieser Priorität exportiert: 1) PDF, 2) EPUB, 3) MOBI.
+- Vollständige Calibre-Metadaten werden ebenfalls geteilt und vom Client in calibre_metadata.json gespeichert; ändern sich in Calibre nur Metadaten, aktualisiert der Client diese ohne erneuten Buchdownload.
+- Alle Freigaberegeln, Gerätedaten und der Lieferverlauf werden separat in share_state.db gespeichert.
+
+2. SCHNELLSTART
+1) Calibre-Bibliothek hinzufügen: Klicken Sie auf "Bibliothek hinzufügen..." und wählen Sie den Ordner mit Calibres metadata.db.
+   Während des Einlesens erscheint ein kleiner Dialog "Buchinformationen werden gelesen...".
+2) Prüfen Sie in der oberen Leiste, ob der Server läuft ("Läuft (Port 8080)"), und kopieren Sie die WLAN-Adresse mit "URL kopieren".
+3) Öffnen Sie ReceiveCalibreBooks auf Android und geben Sie in den Einstellungen Server-IP und Port ein (nur Basisadresse, ohne PIN).
+4) Geben Sie die aktuelle 6-stellige "Einmal-PIN" dieses Servers ein und tippen Sie auf "Bücher abrufen & synchronisieren".
+
+3. ROTIERENDE EINMAL-PIN
+- Der Server erzeugt für jede Synchronisierung eine neue zufällige 6-stellige PIN.
+- Die PIN wird nur im HTTP-Anfragepfad gesendet und niemals in der Basis-URL des Clients gespeichert.
+- Nach Abschluss einer Synchronisierung wird die PIN ungültig und sofort rotiert. Sie können sie auch manuell über "Neue PIN" erneuern.
+
+4. GERÄTE UND BUCHFREIGABE
+- Die rechte Liste "Bekannte Geräte (Client-ID)" zeigt Geräte, die sich während der aktuellen Serversitzung mit einer gültigen PIN verbunden haben.
+- Wenn sich mehrere Geräte in dieser Sitzung verbunden haben, wählen Sie EIN aktives Zielgerät ([Aktiv]) für Übertragungen aus.
+- Beim Wechseln des aktiven Geräts bleiben Ihre "Freigeben"-Kontrollkästchen erhalten; nur die Statusspalte wird für dieses Gerät aktualisiert.
+- "Alle für Gerät aktualisieren": stellt alle freigegebenen Bücher für das ausgewählte Gerät bei der nächsten Synchronisierung erneut in die Warteschlange.
+- "Ausgewähltes Buch für dieses Gerät freigeben": stellt das aktuell ausgewählte Buch gezielt für das aktive Gerät in die Warteschlange.
+
+5. STATUSANZEIGEN UND FILTER
+- ● Neu — nicht freigegeben (blau): Buch wurde noch nicht an das ausgewählte Gerät geliefert.
+- ▲ Veraltet (orange): die Datei in Calibre wurde seit der letzten Lieferung geändert und wird bei der nächsten Synchronisierung aktualisiert.
+- ↻ Vorgemerkt / Warteschlange (indigo): explizit zum erneuten Senden oder zur vollständigen Aktualisierung vorgemerkt.
+- ✓ <Zeitstempel> (grün): auf dem ausgewählten Gerät aktuell.
+- ⬇ Übertragung läuft... (blau): wird gerade an das aktive Gerät übertragen (mit Live-Fortschrittsbalken).
+- — Ausgeschlossen (grau): "Freigeben"-Kontrollkästchen ist deaktiviert.
+- Über das Dropdown-Menü "Freigabestatus" können Sie global und pro aktivem Gerät filtern (z. B. "Gerät: Ausstehend").
+
+6. SPRACHE
+- Wechseln Sie jederzeit in der oberen Leiste zwischen Suomi, English, Deutsch, Svenska, Français und Español.
+
+7. GELÖSCHTE BÜCHER, BESCHÄDIGTE DATEIEN UND ÜBERTRAGUNGSFEHLER
+- Vom Gerät gelöschtes Buch (/Books oder SAF):
+  - Zu Beginn jeder Synchronisierung prüft der Client die tatsächlich im Zielordner vorhandenen Dateien und sendet das Inventar an den Server.
+  - Jedes fehlende freigegebene Buch wird bei der nächsten Synchronisierung automatisch vollständig neu heruntergeladen.
+  - Wenn ein gelöschtes Buch nicht zurückkehren soll, deaktivieren Sie "Freigeben" auf dem JavaFX-Server.
+- Beschädigte Buchdatei:
+  - Beschädigungen während des Downloads werden automatisch verhindert: Jedes Buch wird in eine .tmp-Datei geladen und per SHA-256 geprüft, bevor es nach /Books verschoben wird. Fehlerhafte .tmp-Dateien werden verworfen und beim nächsten Mal erneut versucht.
+  - Wird eine Datei später auf dem Gerätespeicher beschädigt (Dateiname existiert noch in /Books und Buch ist in Calibre unverändert), wird dies nicht automatisch erkannt. Lösung:
+    1) Löschen Sie die beschädigte Datei aus /Books auf dem Gerät und synchronisieren Sie erneut.
+    2) Wählen Sie Buch und Gerät auf dem JavaFX-Server (Hauptansicht oder "Geräte-Buchstatus...") und klicken Sie auf "Ausgewähltes Buch für dieses Gerät freigeben".
+    3) Klicken Sie auf "Alle für Gerät aktualisieren", um alle freigegebenen Bücher neu zu senden.
+- Allgemeine Übertragungsfehler und Verbindungsabbrüche:
+  - Bücher werden einzeln heruntergeladen und bestätigt. Bereits gespeicherte Bücher bleiben erhalten; fehlgeschlagene bleiben für den nächsten Versuch offen.
+  - Während einer aktiven Übertragung sind Bearbeitungen gesperrt und andere Geräte blockiert (HTTP 409). Bei Verbindungsabbruch hebt der Server die Sperre nach 3 Minuten Inaktivität automatisch auf und rotiert die PIN.
+  - Handlungsmöglichkeiten:
+    1) Fortsetzen: neue 6-stellige PIN eingeben und erneut synchronisieren — nur fehlende oder fehlgeschlagene Bücher werden übertragen.
+    2) Sofortiger Abbruch: auf Android "Abbrechen" tippen und/oder auf dem JavaFX-Server "Neue PIN" (trennt sofort und entsperrt die UI) oder "Server stoppen" klicken.
+    3) Ursache prüfen: "Protokoll öffnen" (JavaFX oder Android) zeigt die genaue Fehlermeldung. Falls Calibre eine Datei während der Übertragung geändert hat, auf dem JavaFX-Server "Aktualisieren" klicken und erneut synchronisieren.
+    4) Gezieltes Neusenden: über "Geräte-Buchstatus..." (Filter "Gerät: Ausstehend") einzelne Bücher oder über "Alle für Gerät aktualisieren" die gesamte Bibliothek aktualisieren.

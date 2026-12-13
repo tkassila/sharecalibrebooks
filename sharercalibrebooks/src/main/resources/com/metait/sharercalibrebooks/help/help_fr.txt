@@ -1,0 +1,61 @@
+SHARECALIBREBOOKS — GUIDE D'UTILISATION (FRANÇAIS)
+===================================================
+
+1. OBJECTIF ET GARANTIE LECTURE SEULE
+- ShareCalibreBooks exécute un serveur HTTP Wi-Fi local pour le client Android ReceiveCalibreBooks.
+- La base metadata.db de Calibre est TOUJOURS ouverte strictement en lecture seule (read-only).
+- La base de données et les fichiers de livres Calibre (.epub, .pdf, .mobi) ne sont jamais modifiés, déplacés ou écrits.
+- Si plusieurs formats existent pour un même titre (les éditions différentes sont des titres distincts), un seul format est exporté par ordre de priorité : 1) PDF, 2) EPUB, 3) MOBI.
+- Les métadonnées complètes de Calibre sont également partagées et écrites par le client dans calibre_metadata.json ; si seules les métadonnées changent dans Calibre, le client les met à jour sans retélécharger le fichier du livre.
+- Toutes les règles de partage, les appareils et l'historique des livraisons sont stockés séparément dans share_state.db.
+
+2. DÉMARRAGE RAPIDE
+1) Ajouter une bibliothèque Calibre : cliquez sur "Ajouter une bibliothèque..." et sélectionnez le dossier contenant metadata.db.
+   Pendant l'analyse, une boîte "Lecture des informations des livres..." s'affiche.
+2) Vérifiez dans la barre supérieure que le serveur fonctionne ("En cours (port 8080)") et copiez l'adresse Wi-Fi avec "Copier l'URL".
+3) Ouvrez ReceiveCalibreBooks sur Android et saisissez l'IP et le port du serveur dans les Paramètres (adresse de base uniquement, sans PIN).
+4) Saisissez le "Code PIN unique" à 6 chiffres affiché sur le serveur et appuyez sur "Récupérer et synchroniser".
+
+3. CODE PIN UNIQUE ROTATIF
+- Le serveur génère un nouveau code PIN aléatoire à 6 chiffres pour chaque session de synchronisation.
+- Le PIN est envoyé uniquement dans le chemin de la requête HTTP et n'est jamais enregistré dans l'URL de base du client.
+- Dès la fin d'une synchronisation, le PIN expire et est renouvelé. Vous pouvez aussi le changer manuellement avec "Nouveau PIN".
+
+4. APPAREILS ET PARTAGE DE LIVRES
+- La liste de droite "Appareils connus (ID client)" affiche les appareils connectés avec un PIN valide durant la session en cours.
+- Si plusieurs appareils se sont connectés dans cette session, sélectionnez UN appareil cible actif ([Actif]) pour les transferts.
+- Changer d'appareil actif conserve vos cases "Partager" et met uniquement à jour la colonne d'état pour cet appareil.
+- "Forcer la mise à jour pour l'appareil" : place tous les livres partagés en file d'attente pour un renvoi lors de la prochaine synchro.
+- "Partager le livre sélectionné vers cet appareil" : place le livre sélectionné en file pour l'appareil actif.
+
+5. INDICATEURS D'ÉTAT ET FILTRES
+- ● Nouveau — non partagé (bleu) : livre pas encore livré à l'appareil sélectionné.
+- ▲ Obsolète (orange) : le fichier dans Calibre a changé depuis la dernière livraison et sera mis à jour à la prochaine synchro.
+- ↻ En file (indigo) : mis en file explicitement pour renvoi ou mise à jour forcée.
+- ✓ <horodatage> (vert) : à jour sur l'appareil sélectionné.
+- ⬇ Transfert en cours... (bleu) : en cours de transfert vers l'appareil actif (avec barre de progression en direct).
+- — Exclu (gris) : la case "Partager" est décochée.
+- Utilisez le filtre "État de partage" pour filtrer globalement ou par appareil actif (ex. "Appareil : En attente").
+
+6. LANGUE
+- Changez entre Suomi, English, Deutsch, Svenska, Français et Español à tout moment depuis la barre supérieure.
+
+7. LIVRES SUPPRIMÉS, FICHIERS CORROMPUS ET ERREURS DE TRANSFERT
+- Livre supprimé de l'appareil (/Books ou SAF) :
+  - Au début de chaque synchro, le client scanne les fichiers réellement présents dans le dossier cible et envoie l'inventaire au serveur.
+  - Tout livre partagé manquant est automatiquement retéléchargé (dernière version) à la synchro suivante.
+  - Si vous ne voulez pas qu'un livre supprimé revienne, décochez "Partager" sur le serveur JavaFX.
+- Fichier de livre corrompu :
+  - La corruption pendant le transfert est évitée automatiquement : chaque livre est téléchargé dans un fichier .tmp et vérifié par SHA-256 avant d'être déplacé dans /Books. Les .tmp invalides sont supprimés et réessayés ensuite.
+  - Si un fichier est corrompu plus tard sur le stockage (le nom existe toujours dans /Books et le livre n'a pas changé dans Calibre), cela n'est pas détecté automatiquement. Solutions :
+    1) Supprimez le fichier corrompu de /Books sur l'appareil et resynchronisez.
+    2) Sélectionnez le livre et l'appareil sur le serveur JavaFX (vue principale ou "État des livres par appareil...") et cliquez sur "Partager le livre sélectionné vers cet appareil".
+    3) Cliquez sur "Forcer la mise à jour pour l'appareil" pour tout renvoyer.
+- Erreurs de transfert et coupures réseau :
+  - Les livres sont téléchargés et confirmés un par un. Les livres déjà enregistrés restent acquis ; les échecs restent en attente.
+  - Pendant un transfert actif, les modifications sont verrouillées et les autres appareils bloqués (HTTP 409). En cas de coupure, le serveur libère le verrou et renouvelle le PIN après 3 minutes d'inactivité.
+  - Options de reprise :
+    1) Reprendre : saisissez le nouveau PIN à 6 chiffres et relancez la synchro — seuls les livres manquants ou échoués sont transférés.
+    2) Arrêt immédiat : appuyez sur "Arrêter" sur Android et/ou cliquez sur "Nouveau PIN" (déconnecte et déverrouille immédiatement) ou "Arrêter le serveur" sur JavaFX.
+    3) Diagnostic : ouvrez "Ouvrir le journal" (JavaFX ou Android) pour voir l'erreur exacte. Si Calibre a modifié un fichier pendant le transfert, cliquez sur "Actualiser" sur JavaFX et resynchronisez.
+    4) Renvoi ciblé : utilisez "État des livres par appareil..." (filtre "Appareil : En attente") ou "Forcer la mise à jour pour l'appareil".
