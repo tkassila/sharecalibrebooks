@@ -2,7 +2,7 @@
 
 Flutter Android client for downloading shared `.epub`, `.pdf`, and `.mobi` e-books from the [`sharercalibrebooks`](../sharercalibrebooks/README.md) JavaFX HTTP server over local Wi-Fi into `/Books` or an Android SAF folder for use with an external reader app.
 
----
+Javafx http server and this application are sending and receiving a metadata file, which only is used with fepubreader application of owner tkassila. This is because is happend that Calibre application has better meta data per ebook than inside of curent ebook file. That is one reason for prefer my own metadata for reading and fepubreader ensteaf of anothers.
 
 ## Features
 
